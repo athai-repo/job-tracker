@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
 
-const empty = { company: '', position: '', status: 'Applied', follow_up: '' };
+const empty = { company: '', position: '', status: 'Applied', follow_up: '', source: '', link: '', notes: '' };
 const statuses = ['Applied', 'Interview', 'Offer', 'Rejected'];
+const sources = ['LinkedIn', 'JobStreet', 'Glints', 'Company website', 'Referral'];
 
 export default function App() {
   const [jobs, setJobs] = useState([]);
@@ -23,6 +24,11 @@ export default function App() {
     });
     setForm(empty);
     load();
+  }
+
+  function edit(job) {
+    // Inputs need '' instead of null
+    setForm(Object.fromEntries(Object.entries(job).map(([key, value]) => [key, value ?? ''])));
   }
 
   async function remove(id) {
@@ -49,14 +55,23 @@ export default function App() {
           {statuses.map(s => <option key={s}>{s}</option>)}
         </select>
         <input type="date" value={form.follow_up} onChange={set('follow_up')} />
+        <input list="sources" placeholder="Job source" value={form.source} onChange={set('source')} />
+        <datalist id="sources">
+          {sources.map(s => <option key={s} value={s} />)}
+        </datalist>
+        <input type="url" placeholder="Link (optional)" value={form.link} onChange={set('link')} />
+        <textarea placeholder="Notes" value={form.notes} onChange={set('notes')} />
         <button>{form.id ? 'Update' : 'Add'}</button>
       </form>
       <ul>
         {jobs.map(j => (
           <li key={j.id}>
             {j.company}, {j.position} ({j.status}){' '}
-            <button onClick={() => setForm({ ...j, follow_up: j.follow_up || '' })}>Edit</button>
+            {j.source && <span>via {j.source} </span>}
+            {j.link && <a href={j.link} target="_blank" rel="noreferrer">View job </a>}
+            <button onClick={() => edit(j)}>Edit</button>
             <button onClick={() => remove(j.id)}>Delete</button>
+            {j.notes && <div>Notes: {j.notes}</div>}
           </li>
         ))}
       </ul>
