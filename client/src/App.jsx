@@ -62,6 +62,7 @@ export default function App() {
         <input type="url" placeholder="Link (optional)" value={form.link} onChange={set('link')} />
         <textarea placeholder="Notes" value={form.notes} onChange={set('notes')} />
         <button>{form.id ? 'Update' : 'Add'}</button>
+        {form.id && <button type="button" onClick={() => setForm(empty)}>Cancel</button>}
       </form>
       <ul>
         {jobs.map(j => (
